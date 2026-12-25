@@ -2,7 +2,7 @@
 // Strategie: erst Netz, bei Fehler Cache. So sind Änderungen sofort sichtbar,
 // und ohne Empfang läuft die zuletzt geladene Version weiter.
 // Bei Änderungen an den Dateien unten die VERSION hochzählen.
-var VERSION = "one-clue-v5";
+var VERSION = "one-clue-v6";
 var FILES = [
   "./",
   "index.html",
@@ -11,6 +11,7 @@ var FILES = [
   "categories.js",
   "impressum.html",
   "manifest.webmanifest",
+  "qr.svg",
   "icons/icon.svg",
   "icons/icon-192.png",
   "icons/icon-512.png",

@@ -30,7 +30,10 @@
         <h1>One Clue</h1>
         <button type="button" class="btn" data-go="guess">Raten</button>
         <button type="button" class="btn" data-go="tipp">Tipp geben</button>
-        <button type="button" class="btn small-btn" data-go="rules">Wie geht das?</button>
+        <div class="btn-row">
+          <button type="button" class="btn small-btn" data-go="rules">Wie geht das?</button>
+          <button type="button" class="btn small-btn" data-go="invite">Spieler einladen</button>
+        </div>
         <p class="small" id="wordcount"></p>
         <a class="small" href="impressum.html">Impressum &amp; Datenschutz</a>
 
@@ -44,7 +47,7 @@
             Offline spielen? Tippe unten auf <b>Teilen</b> und dann auf
             <b>„Zum Home-Bildschirm“</b>.
           </p>
-          <div class="install-actions">
+          <div class="btn-row">
             <button type="button" class="btn small-btn" id="installBtn" hidden>Hinzufügen</button>
             <button type="button" class="btn small-btn" id="installDismiss">Nein, danke</button>
           </div>
@@ -74,6 +77,29 @@
             gezeigt hat. Kommen Begriffe doppelt, reicht am besten immer
             <b>dasselbe Handy zum Raten</b> weiter.</p>
           <button type="button" class="btn" data-go="home">Alles klar</button>
+        </div>
+      </section>
+
+      <!-- Spieler einladen: Es gibt keine Spielrunden auf einem Server, eingeladen
+           wird also schlicht zur Seite. qr.svg führt zur Adresse aus CNAME
+           (npm run make:qr), der Button teilt denselben Link (app.js). -->
+      <section id="invite" class="screen scroll">
+        <button type="button" class="corner" data-go="home" aria-label="Zurück">&#8635;</button>
+        <div class="stack">
+          <p class="hint">
+            Jeder spielt auf dem eigenen Handy. Einfach den Code mit der Kamera
+            scannen.
+          </p>
+          <img
+            class="qr"
+            src="qr.svg"
+            alt="QR-Code, der zu One Clue führt"
+            width="330"
+            height="330"
+          >
+          <p class="invite-url">1clue.9xb.de</p>
+          <button type="button" class="btn" id="shareBtn">Teilen</button>
+          <p class="small" id="shareStatus" role="status"></p>
         </div>
       </section>
 

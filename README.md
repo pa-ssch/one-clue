@@ -23,6 +23,10 @@ Runde neu.
 Jedes Handy merkt sich nur die Begriffe, die es selbst gezeigt hat. Wenn
 Begriffe doppelt kommen, am besten immer dasselbe Handy zum Raten weiterreichen.
 
+Jeder spielt auf dem eigenen Handy. **Spieler einladen** auf der Startseite
+zeigt einen QR-Code, der zur Seite führt; **Teilen** darunter verschickt den
+Link mit einer kurzen Beschreibung, zum Beispiel per Messenger.
+
 ## Aufbau
 
 Statische Seite ohne Build-Schritt und ohne Bibliotheken. Alles, was
@@ -37,6 +41,7 @@ public/
 ├── impressum.html        Impressum, Haftungsausschluss, Datenschutzerklärung
 ├── sw.js                 Offline-Betrieb (Service Worker)
 ├── manifest.webmanifest  Web-App-Manifest für den Home-Screen
+├── qr.svg                QR-Code zur Seite für „Spieler einladen“
 ├── icons/                Favicon und Home-Screen-Icons
 ├── fonts/                Handschrift „Patrick Hand“ (OFL) für Geräte ohne passende Systemschrift
 └── CNAME                 die Domain für GitHub Pages
@@ -82,6 +87,17 @@ Hinweise:
   dort steht nur die Anleitung „Teilen → Zum Home-Bildschirm“. Der Hinweis
   kommt nicht in der installierten App (Standalone-Modus), nicht nach „Nein,
   danke“ (dritter `localStorage`-Eintrag) und nicht im flachen Querformat.
+- „Spieler einladen“ kennt keine Spielrunden, es gibt ja keinen Server:
+  Eingeladen wird zur Seite selbst. Weil die Adresse fest ist, ist der QR-Code
+  ein fertiges Bild (`public/qr.svg`) und die Seite braucht keine
+  QR-Bibliothek. Der Button darunter öffnet das Teilen-Menü des Handys
+  (`navigator.share`) mit Titel, kurzer Beschreibung und Link. Browser ohne
+  Teilen-Menü zeigen stattdessen „Link kopieren“.
+- Bei einem Domainwechsel die Adresse an vier Stellen ändern: `public/CNAME`,
+  `INVITE.url` in `public/app.js`, den Text unter dem QR-Code in
+  `public/index.html`, und mit `npm run make:qr` den QR-Code neu erzeugen
+  (liest `public/CNAME`). Die Tests schlagen fehl, solange die vier nicht
+  zusammenpassen.
 - Nach jeder Änderung an einer Datei in `public/` die `VERSION` in
   `public/sw.js` hochzählen, damit Handys mit zwischengespeicherter Version die
   neue Fassung beim nächsten Aufruf übernehmen. Die CI lehnt Änderungen ohne
@@ -102,6 +118,7 @@ npm run test:ui       # Tests interaktiv im Playwright-Fenster
 npm run test:report   # letzten HTML-Report öffnen
 npm run test:live     # veröffentlichte Seite prüfen (braucht Internet, siehe unten)
 npm run check:sw      # wurde VERSION in sw.js nach Änderungen in public/ hochgezählt?
+npm run make:qr       # public/qr.svg aus public/CNAME neu erzeugen (nur bei Domainwechsel)
 ```
 
 Die Tests in `test/` prüfen Laden, Kategorien, Countdown, Begriffsauswahl ohne
@@ -110,6 +127,10 @@ Barrierefreiheit (axe-core), Offline-Betrieb, interne Verweise, Impressum,
 Datenqualität und Fehlerfälle. `test/install.test.js` prüft den Hinweis „App
 hinzufügen“: Android-Variante mit simuliertem `beforeinstallprompt`, iOS-Anleitung
 auf Safari, nichts im Standalone-Modus, nichts mehr nach „Nein, danke“.
+`test/invite.test.js` prüft „Spieler einladen“: Der QR-Code wird vom Bildschirm
+abfotografiert, dekodiert und muss zur Adresse aus `public/CNAME` führen, im
+Hoch- und im Querformat. Geteilt wird genau dieser Link; schließt man das
+Teilen-Menü, passiert nichts, und ohne Teilen-Menü wird der Link kopiert.
 
 `test/security.test.js` prüft, dass die Datenschutzerklärung stimmt und die
 Seite robust ist: Während eines kompletten Spieldurchlaufs verlässt kein Request
@@ -118,7 +139,8 @@ zwei genannten Local-Storage-Einträge; nach „Nein, danke“ beim Install-Hinw
 genau der dritte dazu. Kaputte oder manipulierte Einträge im
 Local Storage dürfen das Spiel nicht zum Absturz bringen. Im Quelltext sind
 `innerHTML`, `eval` und ähnliche Sinks, Inline-Skripte und externe Adressen
-(außer dem Link in der Datenschutzerklärung) verboten.
+(außer dem Link in der Datenschutzerklärung) verboten. Die eigene Adresse darf
+nur in `app.js` stehen, als Link zum Teilen.
 
 ## Live-Prüfung
 

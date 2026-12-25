@@ -29,6 +29,7 @@ test.describe("Barrierefreiheit (axe-core)", () => {
   for (const [name, open] of [
     ["Startseite", async () => {}],
     ["Anleitung", (p) => p.click('[data-go="rules"]')],
+    ["Spieler einladen", (p) => p.click('[data-go="invite"]')],
     ["Raten", (p) => p.click('[data-go="guess"]')],
     ["Tipp geben", (p) => p.click('[data-go="tipp"]')],
     ["Begriffsanzeige", (p) => showTipp(p, "Kürbis")],
@@ -124,6 +125,10 @@ test.describe("Offline-Betrieb", () => {
     await page.reload();
     await expect(page.locator("#home.active")).toBeVisible();
     await expect(page.locator("#wordcount")).toContainText("Begriffe");
+    // Der QR-Code zum Einladen ist auch ohne Netz da
+    await page.click('[data-go="invite"]');
+    expect(await page.$eval("#invite .qr", (img) => img.complete && img.naturalWidth > 0)).toBe(true);
+    await page.click('#invite [data-go="home"]');
     await showTipp(page, "Offline");
     await expect(page.locator("#word")).toHaveText("Offline");
     await page.goto("/impressum.html");

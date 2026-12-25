@@ -10,11 +10,14 @@
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report",
     "test:live": "playwright test -c playwright.live.config.js",
-    "check:sw": "node scripts/check-sw-version.js"
+    "check:sw": "node scripts/check-sw-version.js",
+    "make:qr": "node scripts/make-qr.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1",
     "axe-core": "^4.10.2",
-    "http-server": "^14.1.1"
+    "http-server": "^14.1.1",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4"
   }
 }

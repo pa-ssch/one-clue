@@ -329,6 +329,57 @@
     setTimeout(fitWord, 150);
   });
 
+  // ---------- Spieler einladen ----------
+  // Es gibt keine Spielrunden auf einem Server: Eingeladen wird zur Seite selbst.
+  // Der QR-Code (qr.svg) führt zur selben Adresse wie der geteilte Link.
+  var INVITE = {
+    title: "One Clue",
+    text:
+      "Lust auf eine Runde One Clue? Einer rät, alle anderen geben je ein Wort " +
+      "als Tipp. Läuft direkt im Browser, ohne App und ohne Anmeldung.",
+    url: "https://1clue.9xb.de",
+  };
+  var canShare = typeof navigator.share === "function";
+  var statusTimer = null;
+
+  function shareStatus(text) {
+    $("shareStatus").textContent = text;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () {
+      $("shareStatus").textContent = "";
+    }, 4000);
+  }
+
+  function copyInvite() {
+    function failed() {
+      shareStatus("Kopieren geht hier nicht. Die Adresse steht über dem Button.");
+    }
+    try {
+      navigator.clipboard.writeText(INVITE.url).then(function () {
+        shareStatus("Link kopiert");
+      }, failed);
+    } catch (e) {
+      failed(); // keine Zwischenablage, z. B. ohne https
+    }
+  }
+
+  // Ohne Teilen-Menü (viele Desktop-Browser) kopiert der Button den Link
+  if (!canShare) $("shareBtn").textContent = "Link kopieren";
+  $("shareBtn").addEventListener("click", function () {
+    if (!canShare) {
+      copyInvite();
+      return;
+    }
+    try {
+      navigator.share(INVITE).catch(function (e) {
+        // Das Teilen-Menü zu schließen ist kein Fehler, alles andere schon
+        if (!e || e.name !== "AbortError") copyInvite();
+      });
+    } catch (e) {
+      copyInvite();
+    }
+  });
+
   // Offline-Fähigkeit: Service Worker registrieren (nur über https/localhost möglich)
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js").catch(function () {});

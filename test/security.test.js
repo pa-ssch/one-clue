@@ -12,6 +12,9 @@ async function playThrough(page) {
   await page.goto("/index.html");
   await page.click('[data-go="rules"]');
   await page.click('#rules [data-go="home"]');
+  await page.click('[data-go="invite"]');
+  await expect(page.locator("#invite .qr")).toBeVisible();
+  await page.click('#invite [data-go="home"]');
   await page.click('[data-go="guess"]');
   // Zweite Kategorie dazu- und wieder abschalten (die erste ist die einzige vorausgewählte)
   const second = page.locator("#categories input").nth(1);
@@ -115,10 +118,13 @@ test.describe("Regeln im Quelltext", () => {
     const allowed = [
       ["impressum.html", "https://docs.github.com/"],
       ["icons/icon.svg", "http://www.w3.org/2000/svg"], // XML-Namensraum, löst keinen Request aus
+      ["qr.svg", "http://www.w3.org/2000/svg"],
     ];
+    // Die eigene Adresse ist nicht extern: „Spieler einladen“ teilt sie als Link
+    const own = "https://" + read("CNAME").trim();
     for (const f of textFiles) {
       for (const url of read(f).match(/https?:\/\/[^\s"'<>)]+/g) || []) {
-        const ok = allowed.some(([file, prefix]) => f === file && url.startsWith(prefix));
+        const ok = (f === "app.js" && url === own) || allowed.some(([file, prefix]) => f === file && url.startsWith(prefix));
         expect(ok, `${f}: ${url}`).toBe(true);
       }
     }
