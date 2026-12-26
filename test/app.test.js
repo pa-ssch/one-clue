@@ -283,6 +283,131 @@ test.describe("Querformat und Drehung", () => {
   });
 });
 
+test.describe("Zurück-Knopf", () => {
+  test("sitzt auf jeder Ansicht oben links, heißt „Zurück“ und führt zur Startseite", async ({ page }) => {
+    await page.goto("/index.html");
+    for (const [name, open] of [
+      ["guess", (p) => p.click('[data-go="guess"]')],
+      ["tipp", (p) => p.click('[data-go="tipp"]')],
+      ["invite", (p) => p.click('[data-go="invite"]')],
+      ["show", (p) => showTipp(p, "Kürbis")],
+    ]) {
+      await open(page);
+      const back = page.locator(`#${name} .corner`);
+      await expect(back, name).toBeVisible();
+      await expect(back, name).toHaveAccessibleName("Zurück");
+      await expect(back.locator("svg"), name).toHaveCount(1); // Pfeil statt Neuladen-Symbol
+      const box = await back.boundingBox();
+      expect(box.x, `${name}: links`).toBeLessThan(40);
+      expect(box.y, `${name}: oben`).toBeLessThan(40);
+      expect(Math.min(box.width, box.height), `${name}: Touch-Ziel`).toBeGreaterThanOrEqual(44);
+      await back.click();
+      await expect(page.locator("#home.active"), name).toBeVisible();
+    }
+  });
+});
+
+// Mit Ausrichtungssperre bleibt die Seite im Hochformat, auch wenn das Handy quer gehalten
+// wird. Erkennen kann die Seite das nicht, deshalb stehen Countdown, Begriff und Tipp im
+// Hochformat am Handy immer quer. Ein Hochformat-Viewport stellt genau diesen Fall nach.
+test.describe("Hochformat am Handy: Begriff und Tipp stehen quer", () => {
+  test.use({ viewport: { width: 390, height: 664 } });
+
+  const WORDS = CATEGORIES[DEFAULT_ON[0]];
+  const LONGEST = [...WORDS].sort((a, b) => b.length - a.length)[0];
+
+  const turned = (page, sel) => page.$eval(sel, (el) => getComputedStyle(el).transform !== "none");
+  // Bildschirm-Rechteck des Texts, nach der Drehung
+  const textBox = (page) =>
+    page.$eval("#word", (el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+    });
+  // Raten-Ansicht öffnen; mit word ist nur noch dieser Begriff übrig und wird gezogen
+  async function openGuess(page, word) {
+    await page.goto("/index.html");
+    if (word) {
+      await page.evaluate((used) => localStorage.setItem("oneclue-used", JSON.stringify(used)), WORDS.filter((w) => w !== word));
+      await page.reload();
+    }
+    await page.click('[data-go="guess"]');
+  }
+
+  test("Countdown und Begriff sind gedreht, der Text läuft von oben nach unten", async ({ page }) => {
+    await openGuess(page);
+    await page.clock.install();
+    await page.click("#startBtn");
+    await expect(page.locator("#countdown.active")).toBeVisible();
+    expect(await turned(page, "#countNum")).toBe(true);
+    await page.clock.runFor(3000);
+    await expect(page.locator("#show.active")).toBeVisible();
+    expect(await turned(page, "#word")).toBe(true);
+    const f = await fits(page, "#word");
+    expect(f.ok, JSON.stringify(f)).toBe(true);
+    const box = await textBox(page);
+    expect(box.height).toBeGreaterThan(box.width);
+  });
+
+  test("auch der längste Begriff steht quer in einer Zeile und nutzt die Bildschirmhöhe", async ({ page }) => {
+    await openGuess(page, LONGEST);
+    expect(await drawWord(page)).toBe(LONGEST);
+    const f = await fits(page, "#word");
+    expect(f.ok, JSON.stringify(f)).toBe(true);
+    expect(f.lines).toBe(1);
+    expect(f.fontSize).toBeGreaterThanOrEqual(28);
+    // Länger, als der Bildschirm breit ist: Aufrecht hätte der Text so nicht gepasst
+    expect((await textBox(page)).height).toBeGreaterThan(390);
+  });
+
+  test("Text bleibt außerhalb der Safe Area (Dynamic Island oben, Home-Balken unten)", async ({ page }) => {
+    await openGuess(page, LONGEST);
+    await page.evaluate(() => {
+      const s = document.getElementById("show").style;
+      s.paddingTop = "59px";
+      s.paddingBottom = "34px";
+    });
+    await drawWord(page);
+    const box = await textBox(page);
+    expect(box.top).toBeGreaterThanOrEqual(59);
+    expect(box.bottom).toBeLessThanOrEqual(664 - 34);
+  });
+
+  test("Tipps stehen genauso quer", async ({ page }) => {
+    await page.goto("/index.html");
+    await showTipp(page, "Feuerzangenbowle");
+    expect(await turned(page, "#word")).toBe(true);
+    const f = await fits(page, "#word");
+    expect(f.ok, JSON.stringify(f)).toBe(true);
+    expect(f.lines).toBe(1);
+    const box = await textBox(page);
+    expect(box.height).toBeGreaterThan(box.width);
+  });
+
+  test("ohne Sperre dreht der Browser ins Querformat: dann steht der Text gerade", async ({ page }) => {
+    await page.goto("/index.html");
+    await showTipp(page, LONGEST);
+    expect(await turned(page, "#word")).toBe(true);
+    await page.setViewportSize({ width: 664, height: 390 });
+    await expect.poll(() => turned(page, "#word")).toBe(false);
+    await expect.poll(async () => (await fits(page, "#word")).ok).toBe(true);
+    const box = await textBox(page);
+    expect(box.width).toBeGreaterThan(box.height);
+  });
+
+  test("auf breiten Bildschirmen (Tablet, Desktop-Fenster) wird nicht gedreht", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 1000 });
+    await openGuess(page);
+    await page.clock.install();
+    await page.click("#startBtn");
+    expect(await turned(page, "#countNum")).toBe(false);
+    await page.clock.runFor(3000);
+    await expect(page.locator("#show.active")).toBeVisible();
+    expect(await turned(page, "#word")).toBe(false);
+  });
+});
+
 test.describe("Robustheit", () => {
   test("fehlende categories.js ergibt eine verständliche Meldung", async ({ page }) => {
     await page.route("**/categories.js", (r) => r.fulfill({ status: 404, body: "" }));

@@ -9,16 +9,16 @@ Wort als Tipp. Läuft direkt im Browser, ohne App, ohne Anmeldung, auch offline.
 
 1. Eine Person **rät**, alle anderen **geben Tipps**.
 2. Der Rater tippt auf **Raten**, wählt die Kategorien, tippt auf **Start** und
-   hält das Handy vor die Stirn. Nach 3 Sekunden erscheint der Begriff groß auf
-   dem Bildschirm, sodass alle außer dem Rater ihn sehen.
+   hält das Handy quer vor die Stirn. Nach 3 Sekunden erscheint der Begriff groß
+   auf dem Bildschirm, sodass alle außer dem Rater ihn sehen.
 3. Jeder Tippgeber tippt auf **Tipp geben**, schreibt heimlich ein Wort und
-   drückt Enter. Der Tipp wird groß angezeigt.
+   drückt Enter. Der Tipp wird groß und quer angezeigt.
 4. Alle Tippgeber zeigen sich ihre Handys. Gleiche oder zu ähnliche Tipps werden
    weggelegt.
 5. Der Rater sieht die übrigen Tipps und hat einen Versuch.
 
-Der runde Pfeil oben rechts führt zurück bzw. lädt die Seite für die nächste
-Runde neu.
+Der Pfeil oben links führt zurück zur Startseite. Auf der Begriffsanzeige
+lädt er die Seite dabei neu, für einen frischen Zustand in der nächsten Runde.
 
 Jedes Handy merkt sich nur die Begriffe, die es selbst gezeigt hat. Wenn
 Begriffe doppelt kommen, am besten immer dasselbe Handy zum Raten weiterreichen.
@@ -87,6 +87,15 @@ Hinweise:
   dort steht nur die Anleitung „Teilen → Zum Home-Bildschirm“. Der Hinweis
   kommt nicht in der installierten App (Standalone-Modus), nicht nach „Nein,
   danke“ (dritter `localStorage`-Eintrag) und nicht im flachen Querformat.
+- Begriff und Tipps werden quer gezeigt, der Begriff quer vor der Stirn. Ohne
+  Ausrichtungssperre dreht der Browser die Seite dabei ins Querformat. Mit
+  Sperre bleibt sie im Hochformat, und erkennen kann eine Webseite die Sperre
+  nicht (aufheben auch nicht, auf dem iPhone ginge nur eine Abfrage für die
+  Bewegungssensoren). Deshalb stehen Countdown, Begriff und Tipp im Hochformat
+  am Handy immer quer (`@media (orientation: portrait) and (max-width: 600px)`
+  in `style.css`, `fitWord` in `app.js` rechnet dann mit getauschter Breite
+  und Höhe). Steht der Text mit Sperre auf dem Kopf, das Handy andersherum
+  halten.
 - „Spieler einladen“ kennt keine Spielrunden, es gibt ja keinen Server:
   Eingeladen wird zur Seite selbst. Weil die Adresse fest ist, ist der QR-Code
   ein fertiges Bild (`public/qr.svg`) und die Seite braucht keine
@@ -113,6 +122,7 @@ npm install                              # einmalig: Test-Werkzeuge
 npx playwright install chromium webkit   # einmalig: Test-Browser (Chrome- und Safari-Engine)
 
 npm run dev           # lokaler Server auf http://127.0.0.1:8765, öffnet den Browser
+npm run dev:lan       # Server fürs Handy im selben WLAN, zeigt Adresse und QR-Code (siehe unten)
 npm test              # alle Browser-Tests (Handy-Chrome, Handy-Safari, Desktop)
 npm run test:ui       # Tests interaktiv im Playwright-Fenster
 npm run test:report   # letzten HTML-Report öffnen
@@ -123,6 +133,7 @@ npm run make:qr       # public/qr.svg aus public/CNAME neu erzeugen (nur bei Dom
 
 Die Tests in `test/` prüfen Laden, Kategorien, Countdown, Begriffsauswahl ohne
 Wiederholung, Tipp-Eingabe, Schriftanpassung bei langen Begriffen, Querformat,
+quer gestellte Begriffe und Tipps im Hochformat, den Zurück-Knopf,
 Barrierefreiheit (axe-core), Offline-Betrieb, interne Verweise, Impressum,
 Datenqualität und Fehlerfälle. `test/install.test.js` prüft den Hinweis „App
 hinzufügen“: Android-Variante mit simuliertem `beforeinstallprompt`, iOS-Anleitung
@@ -141,6 +152,25 @@ Local Storage dürfen das Spiel nicht zum Absturz bringen. Im Quelltext sind
 `innerHTML`, `eval` und ähnliche Sinks, Inline-Skripte und externe Adressen
 (außer dem Link in der Datenschutzerklärung) verboten. Die eigene Adresse darf
 nur in `app.js` stehen, als Link zum Teilen.
+
+## Am Handy testen
+
+`npm run dev:lan` startet den Server auf der WLAN-Adresse des Rechners (Port
+8766, anderer Port: `npm run dev:lan -- 9000`) und zeigt die Adresse samt
+QR-Code zum Scannen. Das Handy muss im selben WLAN sein, nicht in einem
+Gastnetz. Beenden mit Strg+C.
+
+- Das Skript ändert nichts am Rechner, auch nicht an der Firewall. Es liefert
+  nur die Dateien aus `public/` aus, nur auf der WLAN-Adresse und nur, solange
+  es läuft. In dieser Zeit kann jedes Gerät im selben Netz die Seite abrufen.
+- Ist die macOS-Firewall an, fragt macOS beim ersten Start, ob „node“
+  eingehende Verbindungen annehmen darf. Ohne „Erlauben“ kommt das Handy nicht
+  durch. Das Skript liest den Zustand nur aus und weist darauf hin.
+- Über `http` im WLAN ist die Seite für den Browser kein sicherer Kontext:
+  Teilen-Menü, Zwischenablage, Offline-Betrieb (Service Worker) und das
+  Wachhalten des Bildschirms gibt es dort nicht. „Spieler einladen“ zeigt
+  deshalb „Link kopieren“ und meldet, dass Kopieren nicht geht. Diese Dinge
+  lassen sich nur auf der veröffentlichten Seite prüfen.
 
 ## Live-Prüfung
 

@@ -160,28 +160,37 @@ p.hint {
   align-self: center;
 }
 
-/* Dezenter Zurück/Neuladen-Knopf in der Ecke */
+/* Zurück-Knopf oben links, wie man ihn von Apps kennt */
 .corner {
   position: fixed;
   top: max(10px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
+  left: max(10px, env(safe-area-inset-left));
   width: 44px;
   height: 44px;
   border: 2px solid #000;
   border-radius: 50% 45% 55% 50% / 45% 55% 45% 55%;
   background: #fff;
   color: #000;
-  font: inherit;
-  font-size: 24px;
-  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.5;
   cursor: pointer;
   z-index: 10;
 }
-.corner:active {
+.corner svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Neben dem großen Begriff hält er sich zurück */
+#show .corner {
+  opacity: 0.5;
+}
+#show .corner:active {
   opacity: 1;
 }
 
@@ -199,6 +208,22 @@ p.hint {
   font-size: 60vmin;
   line-height: 1;
   font-weight: 700;
+}
+
+/* Am Handy im Hochformat stehen Countdown, Begriff und Tipp quer, denn
+   gezeigt wird das Handy quer. Ohne Ausrichtungssperre dreht der Browser die
+   Seite ins Querformat und diese Regel greift nicht. Mit Sperre bleibt die
+   Seite im Hochformat, erkennen lässt sich das nicht, also wird hier gedreht. */
+@media (orientation: portrait) and (max-width: 600px) {
+  .countdown,
+  .word {
+    transform: rotate(90deg);
+  }
+  /* So breit wie der Text, auch über den Rand hinaus: Gedreht steht ihm die
+     Höhe des Bildschirms zur Verfügung (fitWord in app.js rechnet damit). */
+  .word {
+    width: auto;
+  }
 }
 
 /* Eingabe für Tippgeber */

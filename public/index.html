@@ -61,15 +61,17 @@
           <ol>
             <li>Eine Person <b>rät</b>, alle anderen <b>geben Tipps</b>.</li>
             <li>Der Rater tippt auf <b>Raten</b> und <b>Start</b> und hält das Handy
-              vor die Stirn. Alle anderen sehen den Begriff, der Rater nicht.</li>
+              <b>quer</b> vor die Stirn. Alle anderen sehen den Begriff, der Rater
+              nicht.</li>
             <li>Jeder Tippgeber tippt auf <b>Tipp geben</b> und schreibt heimlich
-              <b>ein einziges Wort</b> als Hinweis. Enter zeigt es groß an.</li>
+              <b>ein einziges Wort</b> als Hinweis. Enter zeigt es groß und quer
+              an.</li>
             <li>Alle Tippgeber zeigen sich ihre Handys. <b>Gleiche oder zu ähnliche
               Tipps</b> werden weggelegt, die zählen nicht.</li>
             <li>Der Rater nimmt das Handy von der Stirn und sieht die übrigen Tipps.
               Er hat <b>einen Versuch</b>, den Begriff zu erraten.</li>
-            <li>Dann ist der Nächste mit Raten dran. Neue Runde: einfach die Seite
-              neu laden.</li>
+            <li>Dann ist der Nächste mit Raten dran. Der Pfeil oben links führt
+              zurück zur Startseite.</li>
           </ol>
           <p class="hint">Nicht erlaubt als Tipp: der Begriff selbst, Teile davon,
             Übersetzungen oder abgewandelte Schreibweisen.</p>
@@ -84,7 +86,9 @@
            wird also schlicht zur Seite. qr.svg führt zur Adresse aus CNAME
            (npm run make:qr), der Button teilt denselben Link (app.js). -->
       <section id="invite" class="screen scroll">
-        <button type="button" class="corner" data-go="home" aria-label="Zurück">&#8635;</button>
+        <button type="button" class="corner" data-go="home" aria-label="Zurück">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg>
+        </button>
         <div class="stack">
           <p class="hint">
             Jeder spielt auf dem eigenen Handy. Einfach den Code mit der Kamera
@@ -105,12 +109,14 @@
 
       <!-- Raten: Start -->
       <section id="guess" class="screen scroll">
-        <button type="button" class="corner" data-go="home" aria-label="Zurück">&#8635;</button>
+        <button type="button" class="corner" data-go="home" aria-label="Zurück">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg>
+        </button>
         <div class="stack">
           <p class="hint">
-            Nach dem Klick auf <b>Start</b> das Handy mit dem Bildschirm nach
-            außen vor die Stirn halten, sodass alle anderen den Begriff sehen
-            können &ndash; nur du nicht!
+            Nach dem Klick auf <b>Start</b> das Handy <b>quer</b> mit dem
+            Bildschirm nach außen vor die Stirn halten, sodass alle anderen den
+            Begriff sehen können &ndash; nur du nicht!
           </p>
           <div class="categories" id="categories"></div>
           <p class="small" id="poolcount"></p>
@@ -125,7 +131,9 @@
 
       <!-- Tipp geben: Eingabe -->
       <section id="tipp" class="screen">
-        <button type="button" class="corner" data-go="home" aria-label="Zurück">&#8635;</button>
+        <button type="button" class="corner" data-go="home" aria-label="Zurück">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg>
+        </button>
         <form class="tipp" id="tippForm" autocomplete="off">
           <label for="tippInput" class="hint">Dein Tipp (ein Wort):</label>
           <input
@@ -143,8 +151,9 @@
 
       <!-- Anzeige des großen Begriffs (für Rater und Tippgeber) -->
       <section id="show" class="screen">
-        <button type="button" class="corner" data-go="reload" aria-label="Neu laden">
-          &#8635;
+        <!-- Lädt die Seite neu: frischer Zustand für die nächste Runde -->
+        <button type="button" class="corner" data-go="reload" aria-label="Zurück">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7" /></svg>
         </button>
         <div class="word" id="word"></div>
       </section>

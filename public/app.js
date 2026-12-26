@@ -225,6 +225,13 @@
       parseFloat(cs.paddingTop) -
       parseFloat(cs.paddingBottom) -
       8;
+    // Steht der Begriff quer (style.css dreht ihn am Handy im Hochformat),
+    // läuft der Text entlang der Bildschirmhöhe: Breite und Höhe tauschen.
+    if (getComputedStyle(el).transform !== "none") {
+      var swap = maxW;
+      maxW = maxH;
+      maxH = swap;
+    }
     var minSize = Math.max(
       28,
       Math.min(window.innerWidth, window.innerHeight) * 0.12,
